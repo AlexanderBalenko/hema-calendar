@@ -1,0 +1,29 @@
+title: Solstitium
+starts: 2026-12-20
+city: Москва
+organizer: Клуб фехтования и единоборств «Ангард»
+hemagon_url: https://hemagon.com/tournament/solstitium
+description: |-
+  20 декабря состоится турнир «Solstitium» от клуба Ангард
+  Мы проведем две стальных номинации, а также три мягких.
+
+  HEMA меч-баклер
+  HEMA сабля
+  Soft катана
+  Soft меч-баклер
+  СМБ дао
+source: hemagon
+source_key: solstitium
+nominations:
+- weapon: saber
+  gender: female
+  notes: Сабля, женщины
+- weapon: saber
+  gender: male
+  notes: Сабля, мужчины
+- weapon: buckler
+  gender: male
+  notes: Меч-баклер, мужчины
+- weapon: buckler
+  gender: female
+  notes: Меч-баклер, женщины

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """Импорт турниров с hemagon.com в файлы календаря (data/events).
 
-Хемагон отдаёт ТОЛЬКО состоявшиеся турниры (анонсов в его API нет вовсе) — отсюда едет прошлое
-календаря, а будущее приходит из таблиц организаторов (import_spreadsheet.py).
+Берём два списка: состоявшиеся турниры и анонсы. Анонсы лежат за отдельным флагом `active=true`,
+и без него список отдаёт ровно то же, что `active=false`, — одно прошлое (замер 27.11.2026: 415
+и 415 против 19 у анонсов). Пока флага не знали, будущее в календарь ехало только из таблиц
+организаторов (import_spreadsheet.py), и четыре анонса хемагона в календарь не попали вовсе.
 
     python scripts/import_hemagon.py --dry-run
     python scripts/import_hemagon.py
@@ -28,10 +30,22 @@ from import_common import Importer, refine_rapier  # noqa: E402
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 HEMAGON_LIST = "https://hemagon.com/api/tournaments?page={}"
+# Анонсы одним запросом: их десятки, не сотни, и страничный обход им не нужен.
+HEMAGON_UPCOMING = "https://hemagon.com/api/tournaments?active=true&perPage=all"
+HEMAGON_ZONES = "https://hemagon.com/api/zones?perPage=all"
 HEMAGON_DETAIL = "https://hemagon.com/api/tournaments/{}"
 HEMAGON_PAGE = "https://hemagon.com/tournament/{}"
 # РФ и соседи, чьи турниры портал считает своими; остальное — не наша аудитория.
 COUNTRIES = {"RU", "GE", "KZ"}
+# Зона рейтинга, которую сам хемагон подписывает «Русскоязычный мир» (`descriptionRu`). По ней
+# отбираются АНОНСЫ: список стран у неё и шире, и у́же нашего. Шире — в зоне есть Бишкек, Стамбул
+# и Нови-Сад, которые список стран отсекает; у́же — «Wolf's Pup» в Тбилиси в зону не входит, хотя
+# для нас свой. Поэтому отбор — объединение: зона ИЛИ страна.
+#
+# Прошлое остаётся на одном списке стран (решение заказчика 27.11.2026: «прошлые не трогаем,
+# заводим только будущие») — иначе первый же прогон завёл бы шесть состоявшихся турниров из
+# Киргизии, Турции и Сербии, которых в календаре никогда не было.
+RU_ZONE_SLUG = "RU"
 
 # Город у хемагона приходит по-английски. Словарь перенесён из портала вместе с граблями:
 # «Sverdlovsky City District» — это Асбест (клуб «ЯАвтор»), а похожий «Sverdlovskiy District» —
@@ -75,6 +89,27 @@ BEGINNER_MARKERS = ("нович", "начина", "beginner", "kids", "дет", 
 # написания они уезжали мужскими. Женские маркеры проверяются ПЕРВЫМИ: в «women» сидит «men».
 FEMALE_MARKERS = ("жен", "women", "woman", "female", "девуш", "girls")
 MALE_MARKERS = ("муж", "men", "male", "boys")
+
+
+def gender_of(text: str) -> str | None:
+    """Пол из одного текста. Женские маркеры проверяются первыми: «women» содержит «men»."""
+    if any(marker in text for marker in FEMALE_MARKERS):
+        return "female"
+    if any(marker in text for marker in MALE_MARKERS):
+        return "male"
+    return None
+
+
+def is_zone_account(name: str | None, zones: set[str]) -> bool:
+    """Аккаунт ЗОНЫ рейтинга, а не клуб.
+
+    У хемагона восемь зон (`/api/zones`), и у некоторых есть служебные аккаунты вида
+    «UHFC - Euro», «UHFC - Asia», которыми заводят чужие карточки. Писать их организатором —
+    враньё: «Solstitium» ведёт клуб «Ангард», а зона только считает рейтинг. Сравнение именно
+    по «<зона> - »: «Golden Falcon Org» — настоящий организатор десяти турниров календаря, и
+    под это правило не попадает."""
+    text = (name or "").strip()
+    return any(text.startswith(f"{zone} - ") for zone in zones if zone)
 
 
 def get_json(url: str, attempts: int = 3) -> dict:
@@ -121,12 +156,12 @@ def nominations_of(detail: dict) -> list[dict]:
         # был назван словом, иначе расписание и годы из названия уезжают возрастной вилкой.
         min_age, max_age = age_from_text(low)
 
-        if any(marker in low for marker in FEMALE_MARKERS):
-            gender = "female"
-        elif any(marker in low for marker in MALE_MARKERS):
-            gender = "male"
-        else:
-            gender = "any"
+        # Пол — сначала по НАЗВАНИЮ номинации и только потом по названию вида. Склеивать их в
+        # одну строку нельзя: в карточке «Solstitium» (20.12.2026) у номинации «Сабля, мужчины»
+        # выбран вид «Saber - Woman», и в склейке женский маркер побеждал мужской — мужская
+        # номинация уезжала в женские и пряталась от мужчин фильтром. Название пишет человек для
+        # людей, вид — выпадающий список, в котором промахиваются мышкой.
+        gender = gender_of(title.lower()) or gender_of(weapon_raw.lower()) or "any"
 
         nomination: dict = {}
         if code:
@@ -172,7 +207,31 @@ def main() -> None:
         if not chunk or len(items) >= total or (args.pages and page >= args.pages):
             break
         page += 1
-    print(f"всего в API: {len(items)}")
+    finished = len(items)
+
+    # Анонсы отдельным запросом: в обычном списке их нет. Сверка по idString — на случай, если
+    # хемагон когда-нибудь начнёт отдавать турнир в обоих списках сразу: один и тот же турнир,
+    # разобранный дважды, второй раз просто перезапишет сам себя, но считать его за два незачем.
+    known = {it.get("idString") for it in items}
+    upcoming = [it for it in (get_json(HEMAGON_UPCOMING).get("items") or [])
+                if it.get("idString") not in known]
+    items.extend(upcoming)
+    print(f"всего в API: {len(items)} (состоявшихся {finished}, анонсов {len(upcoming)})")
+
+    zones_raw = get_json(HEMAGON_ZONES)
+    zones_list = (zones_raw.get("items") if isinstance(zones_raw, dict) else zones_raw) or []
+    zones = {(z.get("title") or "").strip() for z in zones_list}
+
+    # Какие анонсы зона «Русскоязычный мир» считает своими. Зона задаётся ИДЕНТИФИКАТОРОМ: на
+    # slug («RU») список отвечает 400.
+    ru_zone = next((z for z in zones_list if (z.get("slug") or "") == RU_ZONE_SLUG), None)
+    ru_upcoming: set[str] = set()
+    if ru_zone:
+        ru_upcoming = {it.get("idString") for it in
+                       (get_json(HEMAGON_UPCOMING + "&zone=" + str(ru_zone.get("_id") or ""))
+                        .get("items") or [])}
+    print(f"анонсов в зоне «{(ru_zone or {}).get('descriptionRu') or 'Русскоязычный мир'}»: "
+          f"{len(ru_upcoming)}")
 
     importer = Importer("hemagon", dry_run=args.dry_run)
     skipped_country, skipped_test, unknown_cities = 0, 0, set()
@@ -180,7 +239,7 @@ def main() -> None:
     for item in items:
         # Страна — отдельным полем элемента списка: {"label": "Russia", "value": "RU"}.
         country = ((item.get("country") or {}).get("value") or "RU").upper()
-        if country not in COUNTRIES:
+        if country not in COUNTRIES and item.get("idString") not in ru_upcoming:
             skipped_country += 1
             continue
 
@@ -204,6 +263,8 @@ def main() -> None:
             unknown_cities.add(city_en)
 
         author = (detail.get("author") or {}).get("name")
+        if is_zone_account(author, zones):
+            author = None
         link = (detail.get("link") or {}).get("url")
         # Своя карточка — в hemagon_url, а не в url: в поле анонса она подписывалась бы на сайте
         # «Анонсом у организатора», хотя это не он (docs/Calendar.md §3а). Третье значение
