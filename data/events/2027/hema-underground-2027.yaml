@@ -1,0 +1,44 @@
+title: 'HEMA: UNDERGROUND 2027'
+starts: 2027-01-09
+ends: 2027-01-10
+city: Санкт-Петербург
+organizer: Клуб CounterTime
+hemagon_url: https://hemagon.com/tournament/hema-underground
+description: |-
+  Некоторые истории нельзя прочитать. Их можно только пережить.
+
+  9-10 января 2027, Санкт-Петербург
+
+  Регистрация 30.11.2026 - 30.12.2026
+
+  Номинации и лимиты:
+
+  Длинный меч, мужчины - 40
+  Длинный меч, женщины - 20
+  Военная сабля, мужчины - 40
+  Военная сабля, женщины - 20
+  Рапира Ренессанса, мужчины - 40
+  Рапира Ренессанса, женщины - 20
+source: hemagon
+source_key: hema-underground
+nominations:
+- weapon: longsword
+  gender: male
+  notes: Длинный меч, мужчины
+- weapon: longsword
+  gender: female
+  notes: Длинный меч, женщины
+- text: Mixed
+  notes: Afterparty
+- weapon: rapier
+  gender: male
+  notes: Рапира Ренессанса, мужчины
+- weapon: rapier
+  gender: female
+  notes: Рапира Ренессанса, женщины
+- weapon: saber
+  gender: male
+  notes: Военная сабля, мужчины
+- weapon: saber
+  gender: female
+  notes: Военная сабля, женщины
