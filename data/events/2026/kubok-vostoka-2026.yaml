@@ -1,0 +1,41 @@
+title: Кубок Востока 2026
+starts: 2026-12-12
+city: Челябинск
+hemagon_url: https://hemagon.com/tournament/kubok-vostoka-2026
+description: Детский турнир
+source: hemagon
+source_key: kubok-vostoka-2026
+nominations:
+- text: Katana
+  min_age: 10
+  max_age: 17
+  beginners: true
+  notes: Кендзюцу (юноши 10-17 лет)
+- weapon: longsword
+  min_age: 15
+  max_age: 17
+  beginners: true
+  notes: 'Федершверт: Фехтшуле (Юноши 15-17 лет)'
+- weapon: longsword
+  gender: female
+  min_age: 15
+  max_age: 17
+  notes: 'Федершверт: Фехтшуле (Девушки 15-17 лет)'
+- weapon: rapier
+  notes: Дуэльная рапира (15‑17 лет)
+- weapon: rapier
+  beginners: true
+  notes: Дуэльная рапира (9‑14 лет)
+- weapon: saber
+  min_age: 12
+  max_age: 14
+  notes: Итальянская дуэльная сабля (12-14 лет)
+- weapon: saber
+  min_age: 15
+  max_age: 17
+  notes: Итальянская дуэльная сабля (15-17 лет)
+- weapon: saber
+  min_age: 6
+  max_age: 11
+  beginners: true
+  notes: Спортивная сабля (дети 6–11 лет)
