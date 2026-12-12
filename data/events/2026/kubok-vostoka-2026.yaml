@@ -12,11 +12,6 @@ nominations:
   beginners: true
   notes: Кендзюцу (юноши 10-17 лет)
 - weapon: longsword
-  min_age: 15
-  max_age: 17
-  beginners: true
-  notes: 'Федершверт: Фехтшуле (Юноши 15-17 лет)'
-- weapon: longsword
   gender: female
   min_age: 15
   max_age: 17

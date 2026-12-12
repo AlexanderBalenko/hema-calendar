@@ -1,0 +1,15 @@
+title: Military saber
+starts: 2026-12-24
+city: Калуга
+organizer: Artuom Balashov
+hemagon_url: https://hemagon.com/tournament/military-saber
+description: |-
+  Турнир в номинации военная сабля
+  Количество мест 10
+  По всем вопросам в сообщения сообщества
+  Стоимость взноса 2500
+source: hemagon
+source_key: military-saber
+nominations:
+- weapon: saber
+  notes: Военная сабля
