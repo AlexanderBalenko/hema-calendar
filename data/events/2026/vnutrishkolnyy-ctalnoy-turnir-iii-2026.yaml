@@ -1,0 +1,17 @@
+title: Внутришкольный Cтальной Турнир III
+starts: 2026-08-22
+city: Воронеж
+organizer: Steel VRN
+hemagon_url: https://hemagon.com/tournament/vnutrishkolniy-stalnoy-turnir-3
+description: Внутришкольный турнир клуба "Сталь"
+source: hemagon
+source_key: vnutrishkolniy-stalnoy-turnir-3
+nominations:
+- weapon: longsword
+  gender: male
+  notes: Длинный меч(мужчины)
+- weapon: longsword
+  gender: female
+  notes: Длинный меч(женщины)
+- weapon: saber
+  notes: Сабля(общая)
