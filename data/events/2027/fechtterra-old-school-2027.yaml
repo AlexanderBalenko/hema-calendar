@@ -1,0 +1,40 @@
+title: FechtTerra Old School 2027
+starts: 2027-02-27
+ends: 2027-02-28
+city: Санкт-Петербург
+organizer: Организатор Фехтерры
+hemagon_url: https://hemagon.com/tournament/fechtterra-old-school-2027
+description: |-
+  Дата: 27-28 февраля 2027г.
+  Место: зал Гильдии по адресу: СПб, наб. Обводного канала 136 к.1Б
+
+  Вас ожидают:
+
+  - два дня турнира!
+  - номинации «длинный меч & рондель», «меч & баклер», «мессер» и «рубка длинным мечом»!
+  - олдскульный скандинавский рулсет 2015-20гг с приоритетом старшей зоны(когда попадания считаются сообразно зоне вне зависимости от темпа). Классическая система с остановкой бойцов после попадания и афтерблоу.
+
+  Вся информация в группе ВК: https://vk.com/fechtterra_oldschool
+source: hemagon
+source_key: fechtterra-old-school-2027
+nominations:
+- weapon: longsword
+  notes: Cutting
+- weapon: longsword
+  gender: male
+  notes: Longsword & Rondel (Men)
+- weapon: longsword
+  gender: female
+  notes: Longsword & Rondel (Women)
+- weapon: messer
+  gender: male
+  notes: Messer (Men)
+- weapon: messer
+  gender: female
+  notes: Messer (Women)
+- weapon: buckler
+  gender: male
+  notes: Sword & Buckler (Men)
+- weapon: buckler
+  gender: female
+  notes: Sword & Buckler (Women)
