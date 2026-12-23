@@ -1,0 +1,16 @@
+title: Parise Challenge Saber
+starts: 2027-01-23
+city: Москва
+organizer: Татьяна Ступницкая
+hemagon_url: https://hemagon.com/tournament/parise-challenge-saber
+description: Приглашаем вас принять участие в Турнире по итальянской дуэльной сабле в честь М. Паризе.
+  Этот турнир также приурочен к отборочному этапу Меча России HEMA.
+source: hemagon
+source_key: parise-challenge-saber
+nominations:
+- weapon: saber
+  gender: male
+  notes: Saber Men
+- weapon: saber
+  gender: female
+  notes: Saber Women
